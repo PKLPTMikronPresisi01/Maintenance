@@ -1,0 +1,163 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AppUserRole {
+  ADMIN
+  MAINTENANCE
+  VIEWER
+}
+
+// Akun login.
+// - ADMIN: akses penuh + satu-satunya peran yang bisa mengelola akun (tambah/hapus).
+// - MAINTENANCE: bisa menambah/mengubah/menghapus data operasional, TIDAK bisa kelola akun.
+// - VIEWER: hanya bisa melihat data, tidak bisa mengubah apapun.
+model AppUser {
+  id           String      @id @default(cuid())
+  username     String      @unique
+  passwordHash String
+  role         AppUserRole
+  displayName  String
+  createdAt    DateTime    @default(now())
+}
+
+// Master data mesin CNC (MC14 - MC39, jumlah bisa berubah dari halaman admin)
+model Machine {
+  id           String   @id @default(cuid())
+  code         String   @unique // nomor mesin, contoh: "MC 14"
+  name         String? // nama/jenis mesin, contoh: "CNC Milling Makino"
+  serialNumber String? // nomor seri mesin dari pabrikan
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  dailyRecords DailyRecord[]
+  statusLogs   MachineStatusLog[]
+  spareParts   SparePartRequest[]
+
+  @@index([active])
+}
+
+// Pencatatan harian pemakaian oli slideway & coolant
+model DailyRecord {
+  id            String   @id @default(cuid())
+  machineId     String
+  machine       Machine  @relation(fields: [machineId], references: [id], onDelete: Cascade)
+  date          DateTime
+  slidewayLiter Float    @default(0)
+  coolantLiter  Float    @default(0)
+  notes         String?
+  photoData     String? // base64 data URL foto bukti (opsional)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([machineId, date])
+}
+
+enum MachineStatusValue {
+  NORMAL
+  BERMASALAH
+}
+
+// Log historis status & solusi per mesin (tidak ditimpa, riwayat lengkap)
+model MachineStatusLog {
+  id           String              @id @default(cuid())
+  machineId    String
+  machine      Machine             @relation(fields: [machineId], references: [id], onDelete: Cascade)
+  status       MachineStatusValue
+  problem      String? // deskripsi masalah (jika bermasalah)
+  solution     String? // solusi penanganan (jika bermasalah)
+  reportedDate DateTime
+  resolvedDate DateTime? // diisi otomatis saat ditandai "Selesai Perbaikan" — dipakai menghitung lama kerusakan
+  photoData    String? // base64 data URL foto bukti (opsional)
+  createdAt    DateTime            @default(now())
+
+  @@index([machineId, createdAt])
+}
+
+// Kategori masalah untuk analisis Pareto / Top 5 Issue
+model IssueCategory {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+
+  occurrences IssueOccurrence[]
+}
+
+model IssueOccurrence {
+  id         String        @id @default(cuid())
+  categoryId String
+  category   IssueCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  date       DateTime
+  count      Int           @default(1)
+  notes      String?
+  createdAt  DateTime      @default(now())
+
+  @@index([categoryId, date])
+}
+
+enum SparePartStatus {
+  DIAJUKAN
+  DIPROSES
+  SELESAI
+}
+
+// Pengajuan spare part — hanya tim maintenance yang bisa menambah/mengubah, manager hanya bisa melihat
+model SparePartRequest {
+  id          String          @id @default(cuid())
+  partName    String
+  quantity    Int             @default(1)
+  unit        String          @default("pcs")
+  machineId   String?
+  machine     Machine?        @relation(fields: [machineId], references: [id], onDelete: SetNull)
+  reason      String?
+  status      SparePartStatus @default(DIAJUKAN)
+  requestedBy String? // nama/username yang mengajukan
+  requestDate DateTime        @default(now())
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([status, requestDate])
+}
+
+enum PreventiveCategory {
+  HARIAN
+  MINGGUAN
+  BULANAN
+}
+
+// Daftar instruksi/checklist preventive maintenance (papan instruksi digital)
+model PreventiveTask {
+  id          String             @id @default(cuid())
+  category    PreventiveCategory
+  description String
+  order       Int                @default(0)
+  createdAt   DateTime           @default(now())
+
+  @@index([category, order])
+}
+
+// Master jenis oli mesin CNC beserta kegunaannya
+model OilType {
+  id        String   @id @default(cuid())
+  name      String // contoh: "ISO VG 32"
+  usage     String? // kegunaan, contoh: "Hidrolic — pakai Pertamax"
+  createdAt DateTime @default(now())
+}
+
+// Log kedatangan/pembelian oli
+model OilArrival {
+  id        String   @id @default(cuid())
+  date      DateTime
+  oilName   String // contoh: "Coolant", "ISO VG 68"
+  quantity  String // contoh: "3 Drum", "1 Drum"
+  notes     String?
+  createdAt DateTime @default(now())
+
+  @@index([date])
+}

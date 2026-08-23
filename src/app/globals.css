@@ -1,0 +1,138 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background:
+    radial-gradient(circle at 20% -10%, rgba(196, 30, 42, 0.05), transparent 40%),
+    radial-gradient(circle at 90% 0%, rgba(196, 30, 42, 0.03), transparent 35%),
+    #F5F5F4;
+}
+
+::selection {
+  background: #C41E2A;
+  color: #FFFFFF;
+}
+
+/* Panel card — kartu putih bersih dengan bayangan tipis & border halus */
+.panel {
+  background: #FFFFFF;
+  border: 1px solid #E2E2E0;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(20, 20, 20, 0.04), 0 4px 12px rgba(20, 20, 20, 0.05);
+}
+
+.panel-inset {
+  background: #F7F7F6;
+  border: 1px solid #E2E2E0;
+  border-radius: 4px;
+  box-shadow: inset 0 1px 2px rgba(20, 20, 20, 0.03);
+}
+
+/* LED status dot */
+.led {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  display: inline-block;
+  box-shadow: 0 0 6px 1px currentColor;
+}
+.led-green { color: #15803D; background: #15803D; }
+.led-red { color: #DC2626; background: #DC2626; }
+.led-off { color: #B4B4B0; background: #B4B4B0; box-shadow: none; }
+
+/* Hazard divider strip — aksen dekoratif, tetap kontras di atas putih */
+.hazard-strip {
+  height: 6px;
+  background: repeating-linear-gradient(
+    135deg,
+    #E8A33D 0px,
+    #E8A33D 12px,
+    #1B1C1E 12px,
+    #1B1C1E 24px
+  );
+  border-radius: 2px;
+}
+
+/* Rivet / bolt corner decoration */
+.rivet {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, #C7C7C4, #9A9A96 70%);
+  position: absolute;
+}
+
+.label-tag {
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.68rem;
+  color: #787874;
+}
+
+.data-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.btn-primary {
+  background: #C41E2A;
+  color: #FFFFFF;
+  font-weight: 600;
+  border: 1px solid #A6141F;
+  transition: background 0.15s ease;
+}
+.btn-primary:hover {
+  background: #A6141F;
+}
+.btn-primary:active {
+  background: #8F1420;
+}
+.btn-primary:disabled {
+  background: #D8ADAF;
+  border-color: #D8ADAF;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: #FFFFFF;
+  color: #26262A;
+  border: 1px solid #D5D5D2;
+  transition: background 0.15s ease;
+}
+.btn-secondary:hover {
+  background: #F0F0EE;
+}
+.btn-secondary:disabled {
+  color: #B4B4B0;
+  cursor: not-allowed;
+}
+
+input, select, textarea {
+  color-scheme: light;
+}
+
+table.data-table th {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.7rem;
+  color: #787874;
+  background: #FAFAF9;
+}
+
+table.data-table td, table.data-table th {
+  border: 1px solid #E8E8E6;
+}
+
+/* Pita peringatan kecil untuk pesan read-only (akun Manager) */
+.readonly-banner {
+  background: #FFF7ED;
+  border: 1px solid #FDBA74;
+  color: #9A3412;
+}
